@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e12">
+<title>LiOS</title>
+<meta name="claude:search" content="LiOS — веб-версия мобильной ОС в стиле Liquid Glass. Главный экран с виджетами и доком, приложения Калькулятор, Камера, Галерея, LiStore и Настройки. Данные хранятся в браузере. Похоже на экран iPhone с iOS 26.">
+<style>
+:root{--muted:rgba(235,235,245,.6);--green:#34c759;--blue:#4da3ff;--ease:cubic-bezier(.2,.9,.25,1.08);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0e12;overflow:hidden;font-family:-apple-system,"SF Pro Text",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+#phone{position:relative;width:100%;height:100%;overflow:hidden;margin:0 auto}
+@media(min-width:600px){body{display:grid;place-items:center;background:#16191f}#phone{width:390px;height:844px;border-radius:52px;box-shadow:0 0 0 10px #000,0 30px 80px rgba(0,0,0,.6)}}
+.glass{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(24,28,34,.46);-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.08);backdrop-filter:blur(22px) saturate(1.9) brightness(1.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 14px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.18)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:4;background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.05) 35%,rgba(255,255,255,.04) 65%,rgba(255,255,255,.28));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.30),rgba(255,255,255,0) 55%)}
+.glass.pressed::after{opacity:1;transition-duration:.12s}
+.light{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35) 50%,rgba(255,255,255,.5)),rgba(235,237,240,.5);color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.4),0 8px 22px rgba(0,0,0,.12),0 1px 4px rgba(0,0,0,.1)}
+svg.i{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.light svg.i{stroke:#222}
+
+#home{position:absolute;inset:0;transition:transform .55s var(--ease),filter .55s;background:radial-gradient(120% 60% at 20% 10%,#fff 0,transparent 60%),radial-gradient(90% 50% at 90% 40%,#c9ccd2 0,transparent 65%),radial-gradient(80% 40% at 10% 70%,#e4e6ea 0,transparent 60%),linear-gradient(160deg,#e9eaee,#cfd2d8 55%,#e6e8ec);overflow:hidden}
+#home::before{content:"";position:absolute;inset:-20%;opacity:.5;background:repeating-conic-gradient(from 20deg at 60% 40%,rgba(255,255,255,.55) 0 8deg,rgba(150,155,165,.18) 8deg 20deg);filter:blur(40px)}
+#home.away{transform:scale(.92);filter:brightness(.6) blur(3px)}
+#status{position:absolute;z-index:70;left:0;right:0;top:0;height:calc(var(--sat) + 54px);display:flex;justify-content:space-between;align-items:flex-end;padding:0 32px 8px;font-weight:700;font-size:16px;pointer-events:none;color:#1b1c20;transition:color .3s}
+#status.dark{color:#fff}
+#island{position:absolute;z-index:71;left:50%;top:calc(var(--sat) + 11px);width:118px;height:34px;margin-left:-59px;background:#000;border-radius:20px;pointer-events:none}
+#page{position:absolute;inset:0;padding:calc(var(--sat) + 64px) 16px 220px;overflow-y:auto}
+#wg{display:flex;flex-direction:column;gap:14px}
+#wg:not(:empty){margin-bottom:16px}
+.wgt{position:relative;border-radius:38px}
+.wgt .wc{border-radius:inherit;height:155px;display:grid;place-items:center;font-size:86px;font-weight:900;letter-spacing:-3px;color:#151515}
+.wgt.cal .wc{display:block;height:130px;background:#141414;color:#fff;padding:18px 22px;font-size:16px;letter-spacing:0;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+.cal .d{font-size:14px;font-weight:700;color:#ff453a}.cal .n{font-size:56px;font-weight:600;line-height:1.05}.cal .m{color:#d0d0d4;font-size:17px}
+.mb{position:absolute;top:-8px;left:-8px;z-index:8;width:30px;height:30px;border-radius:50%;background:#ff3b30;color:#fff;font-size:22px;line-height:28px;display:none;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.edit .mb{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 16px}
+.app{display:flex;flex-direction:column;align-items:center;position:relative;cursor:pointer}
+.app .ic{width:100%;aspect-ratio:1;border-radius:24%;display:grid;place-items:center;overflow:hidden;position:relative;transition:transform .3s var(--ease)}
+.app:active .ic{transform:scale(.9)}
+.app .ic svg{width:58%;height:58%}
+@keyframes wig{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+.edit .grid .app,.edit .wgt{animation:wig .22s infinite alternate}
+#searchPill{position:absolute;left:50%;bottom:calc(var(--sab) + 114px);transform:translateX(-50%);height:38px;padding:0 20px;border-radius:19px;display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;color:#555;transition:opacity .3s}
+.edit #searchPill{opacity:0;pointer-events:none}
+#dock{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 10px);height:96px;border-radius:44px;padding:12px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:center;transition:right .55s var(--ease),padding .55s var(--ease),gap .55s var(--ease)}
+.edit #dock{right:96px;padding:12px 14px;gap:8px}
+#ebtn,#done{position:absolute;z-index:9}
+#ebtn{right:12px;bottom:calc(var(--sab) + 22px);width:72px;height:72px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:translateX(50px) scale(.4);pointer-events:none;transition:transform .55s var(--ease),opacity .3s}
+.edit #ebtn{opacity:1;transform:none;pointer-events:auto}
+#ebtn svg{width:30px;height:30px}
+#done{top:calc(var(--sat) + 62px);left:50%;margin-left:-45px;width:90px;height:40px;border-radius:20px;font-weight:700;font-size:16px;opacity:0;transform:translateY(-10px) scale(.9);pointer-events:none;transition:transform .45s var(--ease),opacity .25s}
+.edit #done{opacity:1;transform:none;pointer-events:auto}
+#dim{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+#dim.show{opacity:1;pointer-events:auto}
+#wp{position:absolute;z-index:45;left:12px;right:12px;bottom:calc(var(--sab) + 12px);border-radius:34px;padding:18px 16px 16px;opacity:0;transform:translateY(60px) scale(.96);pointer-events:none;transition:transform .55s var(--ease),opacity .25s}
+#wp.show{opacity:1;transform:none;pointer-events:auto}
+#wp h2{margin:0 4px 14px;font-size:22px}
+.wpi{margin-bottom:12px;cursor:pointer}.wpi:active{transform:scale(.97)}
+.wpi small{display:block;margin:6px 6px 0;color:var(--muted);font-size:14px}
+.wpi .wgt{pointer-events:none}.wpi .wgt .wc{height:96px;font-size:54px}.wpi .cal .wc{height:96px;padding:10px 18px}.wpi .cal .n{font-size:34px}
+
+#appwin{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden;opacity:0;border-radius:44px;background:#000;transform-origin:var(--ox,50%) var(--oy,50%);transform:scale(.12);transition:transform .5s var(--ease),opacity .25s,border-radius .5s}
+#appwin.open{opacity:1;pointer-events:auto;transform:none;border-radius:0}
+#homebar{position:absolute;z-index:80;left:50%;bottom:calc(var(--sab) + 7px);width:140px;height:5px;margin-left:-70px;border-radius:3px;background:rgba(255,255,255,.85);cursor:pointer;display:none}
+#homebar.on{display:block}#homebar::after{content:"";position:absolute;inset:-14px -20px}
+
+.pg{position:absolute;inset:0;background:#000;overflow-y:auto;overflow-x:hidden;padding:calc(var(--sat) + 70px) 16px 120px;transition:transform .45s var(--ease)}
+.pg.sub{z-index:2;transform:translateX(100%)}.pg.sub.in{transform:none}.pg.under{transform:translateX(-30%)}
+h1{font-size:34px;font-weight:800;letter-spacing:-.4px;margin:30px 0 14px 4px}
+.grp{background:#1c1c1e;border-radius:26px;margin-bottom:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 16px;position:relative;font-size:17px;cursor:pointer}
+.row:active{background:rgba(255,255,255,.08)}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:.5px solid rgba(255,255,255,.14)}
+.row .t{flex:1;min-width:0}.row .t small{display:block;color:var(--muted);font-size:13px}.row .v{color:var(--muted)}
+.ch{width:9px;height:14px;stroke:rgba(235,235,245,.35);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.si{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,#f0f0f2,#c9c9ce)}
+.si svg{width:20px;height:20px;stroke:#333;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cap{color:var(--muted);font-size:13px;margin:0 16px 7px}
+.red{color:#ff453a}
+.btn{display:block;width:100%;border-radius:18px;padding:15px;background:linear-gradient(180deg,#3bd35f,#26b24a);font-weight:600;font-size:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+input[type=datetime-local]{background:none;border:0;color:#fff;color-scheme:dark;font:inherit;outline:0}
+.nav{position:absolute;z-index:30;left:12px;right:12px;top:calc(var(--sat) + 58px);display:flex;align-items:center;pointer-events:none}
+.nav>*{pointer-events:auto}
+.back{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.ntitle{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:17px;pointer-events:none}
+.empty{color:var(--muted);text-align:center;margin-top:80px;line-height:1.5}
+.rb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}
+/* камера */
+.cbar{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 40px);display:flex;justify-content:space-around;align-items:center;z-index:5}
+.shutter{width:78px;height:78px;border-radius:50%;background:#fff;border:5px solid rgba(0,0,0,.55);box-shadow:0 0 0 4px #fff;transition:transform .15s}
+.shutter:active{transform:scale(.88)}
+#cm{position:absolute;left:30px;right:30px;top:40%;text-align:center;color:var(--muted);line-height:1.4}
+/* галерея */
+.gg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.gg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer}
+.vw{position:absolute;inset:0;z-index:10;background:#000;display:grid;place-items:center}
+.vw img{max-width:100%;max-height:100%}
+.vw .rb{position:absolute;top:calc(var(--sat) + 58px)}
+/* калькулятор */
+.cd{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 440px);text-align:right;padding:0 28px;font-size:84px;font-weight:300;white-space:nowrap}
+.ck2{position:absolute;left:16px;right:16px;bottom:calc(var(--sab) + 40px);display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ck2 button{aspect-ratio:1;border-radius:50%;background:#333;font-size:32px;font-weight:400;transition:filter .15s}
+.ck2 button:active{filter:brightness(1.6)}
+.ck2 .f{background:#a5a5a5;color:#000}.ck2 .o{background:#ff9f0a}.ck2 .z{grid-column:span 2;aspect-ratio:auto;border-radius:40px;text-align:left;padding-left:32px}
+/* LiStore */
+.sr2{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.sr2 .ic{width:56px;height:56px;border-radius:24%;display:grid;place-items:center;flex:none}
+.sr2 .ic svg{width:60%;height:60%}
+.sr2 .t{flex:1}.sr2 small{display:block;color:var(--muted);font-size:14px}
+.get{background:rgba(255,255,255,.14);border-radius:16px;padding:7px 16px;font-weight:700;font-size:15px;color:var(--blue)}
+#toast{position:absolute;z-index:200;left:50%;top:calc(var(--sat) + 62px);transform:translate(-50%,-14px) scale(.9);opacity:0;pointer-events:none;padding:11px 18px;border-radius:22px;font-size:14px;font-weight:600;white-space:nowrap;color:#fff;transition:transform .45s var(--ease),opacity .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="home">
+    <div id="page"><div id="wg"></div><div class="grid" id="gr"></div></div>
+    <div id="searchPill" class="glass light"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Поиск</div>
+    <div id="dock" class="glass light"></div>
+    <button id="ebtn" class="glass light" aria-label="Изменить вид экрана"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M17.500 3v7M14 6.500h7"/></svg></button>
+    <button id="done" class="glass light">Готово</button>
+  </div>
+  <div id="status"><span id="stime">00:00</span><span>LiOS</span></div>
+  <div id="island"></div>
+  <div id="appwin"></div>
+  <div id="homebar"></div>
+  <div id="dim"></div>
+  <div id="wp" class="glass"></div>
+  <div id="toast" class="glass"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const LS={g(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let D=Object.assign({widgets:[],installed:[],dt:{mode:'auto',offset:0,loc:null}},LS.g('lios',{}));
+let PH=LS.g('lios_ph',[]);
+const save=()=>LS.s('lios',D);
+const now=()=>new Date(Date.now()+D.dt.offset);
+const pad=n=>String(n).padStart(2,'0');
+let tt=0;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000)};
+const S=(p,f)=>`<svg viewBox="0 0 24 24" style="${f?'fill:'+f+';stroke:none':'fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round'}">${p}</svg>`;
+
+/* ----- приложения ----- */
+const APPS={
+ camera:{n:'Камера',bg:'linear-gradient(180deg,#d6d7da,#9fa1a8)',h:'<div style="width:74%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fd0ff,#2b4fd0 30%,#0c1330 60%);border:5px solid #3b3d44"></div>',run:camera},
+ gallery:{n:'Галерея',bg:'#fff',h:'<div style="width:70%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#ff5f6d,#ffc371,#f7e04a,#6edc6e,#35c6e8,#6a7cf0,#b06be0,#ff5f6d);-webkit-mask:radial-gradient(circle,transparent 14%,#000 15%)"></div>',run:gallery},
+ calc:{n:'Калькулятор',bg:'linear-gradient(180deg,#4a4a4f,#1c1c1e)',h:S('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>'),run:calc},
+ set:{n:'Настройки',bg:'linear-gradient(180deg,#9a9ba2,#6c6d74)',h:S('<circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v2.600M12 18.600v2.600M2.800 12h2.600M18.600 12h2.600M5.500 5.500l1.800 1.800M16.700 16.700l1.800 1.800M5.500 18.500l1.800-1.800M16.700 7.300l1.800-1.800"/>'),run:settings},
+ store:{n:'LiStore',bg:'linear-gradient(180deg,#3aa0ff,#1d5fe8)',h:S('<path d="M12 4L6 18M12 4l6 14M5 14h14"/>'),run:store}
+};
+const CAT=[
+ ['notes','Заметки','Быстрые записи','linear-gradient(#ffe066,#f5b301)','<path d="M6 4h12v16H6zM9 9h6M9 13h6"/>'],
+ ['clock','Часы','Будильник и таймер','linear-gradient(#444,#111)','<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'],
+ ['weather','Погода','Прогноз на неделю','linear-gradient(#5ac8fa,#2b7de9)','<path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 1 3.500 3.500 0 0 1 0 7z"/>'],
+ ['maps','Карты','Маршруты и места','linear-gradient(#6edc6e,#1e9e4a)','<path d="M12 21s-6-5.500-6-11a6 6 0 0 1 12 0c0 5.500-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'],
+ ['music','Музыка','Ваша медиатека','linear-gradient(#ff6b8b,#e0245e)','<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>'],
+ ['mail','Почта','Письма в одном месте','linear-gradient(#4da3ff,#1a6ff0)','<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>']
+];
+CAT.forEach(([id,n,d,bg,p])=>APPS[id]={n,d,bg,h:S(p),run:w=>{w.innerHTML=`<div class="pg"><h1>${n}</h1><p class="empty">Это приложение пока пустое.<br>Скоро здесь появится содержимое.</p></div>`}});
+const DOCK=['camera','gallery','calc','set'];
+let E=false;
+function mk(id){const a=APPS[id],d=document.createElement('div');d.className='app';d.innerHTML=`<div class="ic" style="background:${a.bg}">${a.h}</div>`;d.onclick=()=>{if(!E)open(id,d)};return d}
+function wHTML(t){return t==='clock'?`<div class="wc glass light ck"></div>`:`<div class="wc cal"></div>`}
+function fillW(r){r.querySelectorAll('.ck').forEach(e=>{const n=now();e.textContent=n.getHours()+':'+pad(n.getMinutes())});
+ r.querySelectorAll('.cal .wc,.wc.cal').forEach(e=>{const n=now();e.innerHTML=`<div class="d">${n.toLocaleDateString('ru-RU',{weekday:'long'}).toUpperCase()}</div><div class="n">${n.getDate()}</div><div class="m">${n.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</div>`})}
+function renderHome(){
+ const wg=$('#wg');wg.innerHTML='';
+ D.widgets.forEach((t,i)=>{const d=document.createElement('div');d.className='wgt '+t;d.innerHTML=wHTML(t)+'<button class="mb" aria-label="Удалить">−</button>';
+  d.querySelector('.mb').onclick=()=>{D.widgets.splice(i,1);save();renderHome()};wg.appendChild(d)});
+ const g=$('#gr');g.innerHTML='';['store',...D.installed].forEach(id=>g.appendChild(mk(id)));
+ const dk=$('#dock');dk.innerHTML='';DOCK.forEach(id=>dk.appendChild(mk(id)));
+ tick();
+}
+function tick(){const n=now();$('#stime').textContent=pad(n.getHours())+':'+pad(n.getMinutes());fillW($('#wg'))}
+setInterval(tick,5000);
+
+/* ----- свет под пальцем ----- */
+let ge=null;const gl=(el,e)=>{const r=el.getBoundingClientRect();el.style.setProperty('--gx',e.clientX-r.left+'px');el.style.setProperty('--gy',e.clientY-r.top+'px')};
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.glass');if(!g)return;ge=g;g.classList.add('pressed');gl(g,e)},true);
+document.addEventListener('pointermove',e=>{if(ge)gl(ge,e)});
+const rel=()=>{if(ge)ge.classList.remove('pressed');ge=null};
+document.addEventListener('pointerup',rel,true);document.addEventListener('pointercancel',rel,true);
+
+/* ----- режим редактирования: долгое нажатие по пустому месту ----- */
+const home=$('#home');
+const setEdit=v=>{E=v;home.classList.toggle('edit',v);if(!v)closeWP()};
+let lp=0,sx=0,sy=0;
+home.addEventListener('pointerdown',e=>{if(E||e.target.closest('.app,.wgt,#dock,#ebtn,#done,#searchPill'))return;sx=e.clientX;sy=e.clientY;lp=setTimeout(()=>{setEdit(true);navigator.vibrate&&navigator.vibrate(15)},480)});
+home.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(lp);lp=0}});
+['pointerup','pointercancel'].forEach(t=>home.addEventListener(t,()=>{clearTimeout(lp);lp=0}));
+$('#done').onclick=()=>setEdit(false);
+function closeWP(){$('#wp').classList.remove('show');$('#dim').classList.remove('show')}
+$('#dim').onclick=closeWP;
+$('#ebtn').onclick=()=>{const w=$('#wp');
+ w.innerHTML=`<h2>Виджеты</h2>${[['clock','Часы'],['cal','Календарь']].map(([t,n])=>`<div class="wpi" data-t="${t}"><div class="wgt ${t}">${wHTML(t)}</div><small>${n}</small></div>`).join('')}`;
+ fillW(w);
+ w.querySelectorAll('.wpi').forEach(e=>e.onclick=()=>{D.widgets.push(e.dataset.t);save();closeWP();renderHome();toast('Виджет добавлен')});
+ w.classList.add('show');$('#dim').classList.add('show')};
+
+/* ----- окно приложения ----- */
+let cleanup=null;
+function open(id,el){const w=$('#appwin'),r=el.querySelector('.ic').getBoundingClientRect(),p=$('#phone').getBoundingClientRect();
+ w.style.setProperty('--ox',(r.left+r.width/2-p.left)+'px');w.style.setProperty('--oy',(r.top+r.height/2-p.top)+'px');
+ w.innerHTML='';cleanup=null;APPS[id].run(w);
+ requestAnimationFrame(()=>{w.classList.add('open');home.classList.add('away');$('#status').classList.add('dark');$('#homebar').classList.add('on')})}
+$('#homebar').onclick=()=>{if(cleanup){cleanup();cleanup=null}$('#appwin').classList.remove('open');home.classList.remove('away');$('#status').classList.remove('dark');$('#homebar').classList.remove('on')};
+
+/* ----- Калькулятор ----- */
+function calc(w){
+ let cur='0',prev=0,op=null,fresh=true,err=false;
+ const K=[['AC','f'],['±','f'],['%','f'],['÷','o'],['7'],['8'],['9'],['×','o'],['4'],['5'],['6'],['−','o'],['1'],['2'],['3'],['+','o'],['0','z'],[','],['=','o']];
+ w.innerHTML=`<div class="cd" id="cd">0</div><div class="ck2">${K.map(([k,c])=>`<button class="${c||''}" data-k="${k}">${k}</button>`).join('')}</div>`;
+ const cd=w.querySelector('#cd');
+ const show=()=>{let s=err?'Ошибка':(fresh?String(parseFloat(Number(cur).toPrecision(9))):cur).replace('.',',');cd.textContent=s;cd.style.fontSize=Math.max(40,84-Math.max(0,s.length-6)*9)+'px';w.querySelector('[data-k=AC]').textContent=(cur==='0'&&!op)?'AC':'C'};
+ const f=(a,b,o)=>o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:b?a/b:NaN;
+ w.querySelector('.ck2').onclick=e=>{const k=e.target.dataset.k;if(!k)return;
+  if(err&&k!=='AC')return;
+  if(/\d/.test(k)){if(fresh){cur=k;fresh=false}else if(cur.replace(/[-.]/g,'').length<9)cur=cur==='0'?k:cur+k}
+  else if(k===','){if(fresh){cur='0.';fresh=false}else if(!cur.includes('.'))cur+='.'}
+  else if(k==='AC'){cur='0';prev=0;op=null;fresh=true;err=false}
+  else if(k==='±')cur=String(-cur||0);
+  else if(k==='%')cur=String(cur/100);
+  else if(k==='='){if(op){cur=String(f(prev,+cur,op));op=null;fresh=true}}
+  else{if(op&&!fresh){cur=String(f(prev,+cur,op))}prev=+cur;op=k;fresh=true}
+  if(!isFinite(+cur))err=true;show()};
+}
+
+/* ----- Камера ----- */
+function addPhoto(u){PH.unshift(u);if(!LS.s('lios_ph',PH)){PH.shift();toast('Нет места для фото');return}toast('Фото сохранено')}
+function shrink(src,w0,h0,cb){const m=1024,s=Math.min(1,m/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.round(w0*s);c.height=Math.round(h0*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))}
+function camera(w){
+ let stream=null,face='environment';
+ w.innerHTML=`<video autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><div id="cm"></div>
+ <div class="cbar"><label class="glass rb"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*" hidden></label><button class="shutter" aria-label="Снять"></button><button class="glass rb" id="fl" aria-label="Сменить камеру"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></button></div>`;
+ const v=w.querySelector('video'),m=w.querySelector('#cm');
+ async function start(){if(stream)stream.getTracks().forEach(t=>t.stop());
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face},audio:false});v.srcObject=stream;m.textContent=''}
+  catch(e){m.textContent='Нет доступа к камере. Разрешите её в браузере или выберите фото из файлов (кнопка слева).'}}
+ start();cleanup=()=>{stream&&stream.getTracks().forEach(t=>t.stop())};
+ w.querySelector('#fl').onclick=()=>{face=face==='environment'?'user':'environment';start()};
+ w.querySelector('.shutter').onclick=()=>{if(!v.videoWidth)return toast('Камера не готова');shrink(v,v.videoWidth,v.videoHeight,addPhoto)};
+ w.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>shrink(im,im.width,im.height,addPhoto);im.src=URL.createObjectURL(f)};
+}
+
+/* ----- Галерея ----- */
+function gallery(w){
+ const draw=()=>{w.innerHTML=`<div class="pg"><h1>Галерея</h1>${PH.length?`<div class="gg">${PH.map((u,i)=>`<img data-i="${i}" src="${u}" alt="">`).join('')}</div>`:'<p class="empty">Пока нет фото.<br>Сделайте снимок в «Камере».</p>'}</div>`;
+  w.querySelectorAll('.gg img').forEach(im=>im.onclick=()=>view(+im.dataset.i))};
+ const view=i=>{const v=document.createElement('div');v.className='vw';
+  v.innerHTML=`<img src="${PH[i]}" alt=""><button class="glass rb" style="left:16px" id="vx"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="glass rb" style="right:16px" id="vd"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`;
+  w.appendChild(v);v.querySelector('#vx').onclick=()=>v.remove();
+  v.querySelector('#vd').onclick=()=>{PH.splice(i,1);LS.s('lios_ph',PH);draw();toast('Фото удалено')}};
+ draw();
+}
+
+/* ----- LiStore ----- */
+function store(w){
+ const draw=()=>{w.innerHTML=`<div class="pg"><h1>LiStore</h1><div class="grp">${CAT.map(([id])=>{const a=APPS[id],ins=D.installed.includes(id);
+  return `<div class="sr2" data-id="${id}"><div class="ic" style="background:${a.bg}">${a.h}</div><div class="t">${a.n}<small>${a.d}</small></div><button class="get">${ins?'Открыть':'Загрузить'}</button></div>`}).join('')}</div></div>`;
+  w.querySelectorAll('.sr2').forEach(r=>r.querySelector('.get').onclick=e=>{const id=r.dataset.id,b=e.target;
+   if(D.installed.includes(id))return open(id,r);
+   b.textContent='Загрузка…';setTimeout(()=>{D.installed.push(id);save();renderHome();b.textContent='Открыть';toast(APPS[id].n+' установлено')},900)})};
+ draw();
+}
+
+/* ----- Настройки ----- */
+const ICN={gen:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',clk:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',hdd:'<rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 13h.01"/>'};
+const gi=k=>`<div class="si"><svg viewBox="0 0 24 24">${ICN[k]}</svg></div>`;
+const CH='<svg class="ch" viewBox="0 0 9 14"><path d="M1.500 1.500L7 7l-5.500 5.500"/></svg>';
+const CK='<svg class="i" style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>';
+const tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+const kb=()=>{try{return Math.round(((localStorage.getItem('lios')||'').length+(localStorage.getItem('lios_ph')||'').length)/1024)+' КБ'}catch(e){return '—'}};
+function settings(w){
+ const stack=[];const T={gen:'Основные',dt:'Дата и время'};
+ const dtHTML=()=>{const m=D.dt.mode,n=now(),v=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}T${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  return `<div class="grp"><div class="row" data-m="auto"><span class="t">Автоматически<small>По геопозиции</small></span>${m==='auto'?CK:''}</div><div class="row" data-m="manual"><span class="t">Вручную</span>${m==='manual'?CK:''}</div></div>`+
+  (m==='auto'?`<div class="grp"><div class="row"><span class="t">Часовой пояс</span><span class="v">${tz()}</span></div><div class="row"><span class="t">Геопозиция</span><span class="v">${D.dt.loc?D.dt.loc.join(', '):'не определена'}</span></div></div>`
+  :`<div class="cap">Дата и время</div><div class="grp"><div class="row"><span class="t">Установить</span><input type="datetime-local" id="dti" value="${v}"></div></div><button class="btn" id="ap">Применить</button>`)};
+ w.innerHTML=`<div class="pgs"><div class="pg" id="p0"><h1>Настройки</h1><div class="grp"><div class="row" data-go="gen">${gi('gen')}<span class="t">Основные</span>${CH}</div></div></div>
+ <div class="pg sub" id="s_gen"><div style="height:30px"></div><div class="grp"><div class="row" data-go="dt">${gi('clk')}<span class="t">Дата и время</span>${CH}</div><div class="row">${gi('hdd')}<span class="t">Хранилище</span><span class="v">${kb()}</span></div></div><div class="grp"><div class="row red" id="rs"><span class="t">Сбросить данные LiOS</span></div></div></div>
+ <div class="pg sub" id="s_dt"><div style="height:30px"></div><div id="dtb">${dtHTML()}</div></div></div>
+ <div class="nav"><button class="back glass" id="bk" style="display:none"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ntitle" id="nt"></div></div>`;
+ const go=id=>{w.querySelector('#s_'+id).classList.add('in');(stack.length?w.querySelector('#s_'+stack[stack.length-1]):w.querySelector('#p0')).classList.add('under');stack.push(id);w.querySelector('#bk').style.display='grid';w.querySelector('#nt').textContent=T[id]};
+ w.querySelector('#bk').onclick=()=>{const id=stack.pop();w.querySelector('#s_'+id).classList.remove('in');
+  const p=stack.length?w.querySelector('#s_'+stack[stack.length-1]):w.querySelector('#p0');p.classList.remove('under');
+  w.querySelector('#nt').textContent=stack.length?T[stack[stack.length-1]]:'';if(!stack.length)w.querySelector('#bk').style.display='none'};
+ const bind=()=>{const b=w.querySelector('#dtb');
+  b.querySelectorAll('[data-m]').forEach(r=>r.onclick=()=>{const m=r.dataset.m;D.dt.mode=m;
+   if(m==='auto'){D.dt.offset=0;D.dt.loc=null;save();tick();navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{D.dt.loc=[+p.coords.latitude.toFixed(2),+p.coords.longitude.toFixed(2)];save();b.innerHTML=dtHTML();bind()},()=>{toast('Геопозиция недоступна — время берётся с устройства')},{timeout:8000})}
+   save();b.innerHTML=dtHTML();bind()});
+  const ap=b.querySelector('#ap');if(ap)ap.onclick=()=>{const t=new Date(b.querySelector('#dti').value).getTime();if(isNaN(t))return toast('Укажите дату и время');D.dt.offset=t-Date.now();save();tick();toast('Время установлено')}};
+ bind();
+ w.onclick=e=>{const r=e.target.closest('[data-go]');if(r)go(r.dataset.go)};
+ let armed=0;w.querySelector('#rs').onclick=e=>{const t=e.currentTarget.firstChild;if(!armed){armed=1;t.textContent='Нажмите ещё раз, чтобы стереть всё';setTimeout(()=>{armed=0;t.textContent='Сбросить данные LiOS'},3000)}else{try{localStorage.removeItem('lios');localStorage.removeItem('lios_ph')}catch(x){}D={widgets:[],installed:[],dt:{mode:'auto',offset:0,loc:null}};PH=[];renderHome();toast('Данные сброшены');t.textContent='Сбросить данные LiOS';armed=0}};
+}
+renderHome();
+</script>
+</body>
+</html>
